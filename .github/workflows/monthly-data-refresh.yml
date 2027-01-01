@@ -1,0 +1,62 @@
+name: Monthly Data Refresh
+
+on:
+  schedule:
+    # 1st of every month at 06:00 UTC (07:00 CET / 08:00 CEST in Switzerland)
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  refresh-fx:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch ECB FX rates and update index.html
+        id: refresh
+        run: python3 scripts/monthly_refresh.py
+
+      - name: Open PR or fallback Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.refresh.outputs.changed }}
+          MONTH: ${{ steps.refresh.outputs.month }}
+          ECB_DATE: ${{ steps.refresh.outputs.ecb_date }}
+        run: |
+          BRANCH="chore/monthly-fx-${MONTH}"
+          TITLE="Monthly FX refresh (${MONTH}, ECB ${ECB_DATE}) & retail review"
+          if [ "$CHANGED" = "true" ]; then
+            git config user.name "Junping Koch"
+            git config user.email "junping.koch@gmail.com"
+            git checkout -B "$BRANCH"
+            git add index.html
+            git commit -m "Refresh ECB FX rates (${ECB_DATE}) for ${MONTH} monthly review"
+            git push --force origin "$BRANCH"
+            if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
+              if ! gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file monthly_report.md; then
+                echo "PR creation blocked by repo settings; opening Issue with compare link instead."
+                COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+                printf '\n\n---\nCompare & open PR manually: %s\n' "$COMPARE_URL" >> monthly_report.md
+                gh issue create --title "$TITLE" --body-file monthly_report.md
+              fi
+            else
+              echo "Open PR already exists for $BRANCH"
+            fi
+          else
+            if gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq 'length' | grep -q '^0$'; then
+              gh issue create --title "$TITLE" --body-file monthly_report.md
+            else
+              echo "Issue already exists for $TITLE"
+            fi
+          fi
