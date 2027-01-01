@@ -81,11 +81,13 @@
     'analytics_storage': 'denied', 'wait_for_update': 500
   });
   (function(){
+    if (typeof window.__tcfapi === 'function') return;
     var KEY='cookieConsent', saved=localStorage.getItem(KEY);
     function apply(g){ gtag('consent','update',{ad_storage:g?'granted':'denied',ad_user_data:g?'granted':'denied',ad_personalization:g?'granted':'denied',analytics_storage:g?'granted':'denied'}); }
     if (saved==='granted') { apply(true); }
     else if (saved!=='denied') {
       document.addEventListener('DOMContentLoaded', function(){
+        if (typeof window.__tcfapi === 'function') return;
         var b=document.createElement('div');
         b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#242220;color:#F6F4EF;padding:14px 18px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #3E3A35;box-shadow:0 -2px 12px rgba(0,0,0,.25);';
         b.innerHTML='<span style="flex:1;min-width:240px;">本站使用 Cookie 用于统计访问与展示广告 · This site uses cookies for analytics and ads · Diese Website nutzt Cookies für Statistik und Werbung</span><span style="display:flex;gap:8px;flex-shrink:0;"><button id="cc-reject" style="background:transparent;border:1px solid #8B8378;color:#F6F4EF;padding:8px 14px;border-radius:6px;cursor:pointer;">仅必要 · Essential only · Nur essenziell</button><button id="cc-accept" style="background:#C6A154;border:none;color:#171512;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;">接受 · Accept · Akzeptieren</button></span>';
@@ -717,36 +719,6 @@
     text-align: center;
   }
 
-  /* Ad slots — dashed placeholders until the real AdSense <ins> unit is dropped in */
-  .ad-slot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 90px;
-    color: var(--ink-faint);
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-  .ad-slot--banner {
-    border: 1px dashed var(--line-strong);
-    border-radius: 10px;
-    background: var(--surface-2);
-  }
-  .ad-slot--top { margin-bottom: 22px; }
-  .ad-slot--bottom { margin-top: 22px; }
-  .ad-slot--incontent {
-    min-height: 70px;
-    border-top: 1px dashed var(--line);
-    border-bottom: 1px dashed var(--line);
-    background: var(--surface-2);
-  }
-  @media (max-width: 480px) {
-    .ad-slot { min-height: 60px; font-size: 0.62rem; }
-    .ad-slot--incontent { min-height: 56px; }
-  }
-
   /* Buy Me a Coffee floating button */
   .bmc-button {
     position: fixed;
@@ -1100,6 +1072,7 @@
       <a href="https://junpingkoch-web.github.io/contact.html" target="_blank" rel="noopener">Contact · Kontakt · 联系</a>
       <a href="https://junpingkoch-web.github.io/privacy.html" target="_blank" rel="noopener">Privacy · Datenschutz · 隐私</a>
       <a href="https://junpingkoch-web.github.io/terms.html" target="_blank" rel="noopener">Terms · Bedingungen · 条款</a>
+      <a href="https://junpingkoch-web.github.io/impressum.html" target="_blank" rel="noopener">Legal Notice · Impressum · 法律声明</a>
     </nav>
   </footer>
 </div>
@@ -1267,7 +1240,6 @@
       methodNote: "本工具基于启发式规则模型计算，并非实时市场行情，仅供参考，不构成交易报价。",
       footer1: "各品牌保值表现受市场供需、限量款、稀缺度等因素影响，实际成交价可能与本估算有较大差异。",
       footer2: "本工具仅供参考，不构成专业鉴定或交易建议。",
-      adLabel: "广告位",
       tierName: { A: "A 级 · 保值极强", B: "B 级 · 保值中等", C: "C 级 · 保值较弱" },
       age: { lt1: "不到 1 年", "1to3": "1–3 年", "3to5": "3–5 年", "5to10": "5–10 年", gt10: "10 年以上" },
       cond: { likenew: "几乎全新", excellent: "优秀", good: "良好", fair: "一般", poor: "较差" },
@@ -1340,7 +1312,6 @@
       methodNote: "This is a rule-based heuristic model, not real-time market data — reference only, not a trade offer.",
       footer1: "Actual retention varies with market supply/demand, limited editions, and scarcity — real transaction prices can differ significantly from this estimate.",
       footer2: "For reference only — not a professional appraisal or trading advice.",
-      adLabel: "Advertisement",
       tierName: { A: "Tier A · Strong retention", B: "Tier B · Moderate retention", C: "Tier C · Faster depreciation" },
       age: { lt1: "Under 1 year", "1to3": "1–3 years", "3to5": "3–5 years", "5to10": "5–10 years", gt10: "10+ years" },
       cond: { likenew: "Like new", excellent: "Excellent", good: "Good", fair: "Fair", poor: "Poor" },
@@ -1413,7 +1384,6 @@
       methodNote: "Dieses Tool nutzt ein regelbasiertes Modell, keine Echtzeit-Marktdaten — nur zur Orientierung, kein verbindliches Angebot.",
       footer1: "Der tatsächliche Werterhalt hängt von Angebot/Nachfrage, limitierten Editionen und Seltenheit ab — reale Verkaufspreise können deutlich abweichen.",
       footer2: "Nur zur Orientierung — keine professionelle Bewertung oder Handelsempfehlung.",
-      adLabel: "Anzeige",
       tierName: { A: "Stufe A · Starker Werterhalt", B: "Stufe B · Mittlerer Werterhalt", C: "Stufe C · Schnellerer Wertverlust" },
       age: { lt1: "Unter 1 Jahr", "1to3": "1–3 Jahre", "3to5": "3–5 Jahre", "5to10": "5–10 Jahre", gt10: "Über 10 Jahre" },
       cond: { likenew: "Wie neu", excellent: "Sehr gut", good: "Gut", fair: "Mittel", poor: "Schlecht" },
@@ -1466,7 +1436,6 @@
     "txt-methodSummary": "methodSummary", "txt-methodIntro": "methodIntro",
     "txt-tierA": "tierA", "txt-tierB": "tierB", "txt-tierC": "tierC", "txt-methodNote": "methodNote",
     "txt-footer1": "footer1", "txt-footer2": "footer2",
-    "txt-ad-top": "adLabel", "txt-ad-in": "adLabel", "txt-ad-bottom": "adLabel",
     "txt-explainTitle": "explainTitle", "txt-explainP1": "explainP1",
     "txt-explainP2": "explainP2", "txt-explainP3": "explainP3", "txt-faqTitle": "faqTitle",
     "txt-exampleTitle": "exampleTitle", "txt-exampleNote": "exampleNote",
